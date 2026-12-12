@@ -163,6 +163,14 @@ h1 strong {
 .speaker { width: 12px; height: 12px; background: currentColor; clip-path: polygon(0 29%, 31% 29%, 64% 0, 64% 100%, 31% 71%, 0 71%, 0 29%, 75% 29%, 81% 10%, 100% 29%, 100% 71%, 81% 90%, 75% 72%, 85% 61%, 85% 39%, 75% 29%); }
 #sound[aria-pressed="false"] .speaker { clip-path: polygon(0 29%, 31% 29%, 64% 0, 64% 100%, 31% 71%, 0 71%); }
 .best { color: var(--lilac); font-size: 10px; font-weight: 780; letter-spacing: .1em; white-space: nowrap; }
+.loop-stats { display: flex; align-items: center; gap: 8px; }
+#streak { color: var(--lemon); }
+.real-action {
+  display: flex; align-items: center; gap: 8px; margin: 10px auto 0;
+  max-width: 280px; text-align: left; color: var(--lilac);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.real-action input { accent-color: var(--lemon); width: 16px; height: 16px; flex: none; }
 .play-screen { display: flex; flex-direction: column; justify-content: center; gap: clamp(5px, 1.7cqh, 15px); }
 .round-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
 .round-head h2 { margin-top: 2px; font-size: clamp(20px, 6.5cqw, 33px); line-height: 1; letter-spacing: -.04em; }
@@ -304,7 +312,7 @@ h1 strong {
       <canvas id="effects" aria-hidden="true"></canvas>
       <footer class="footer">
         <button id="sound" class="quiet" type="button" aria-label="声音" aria-pressed="true"><span class="speaker" aria-hidden="true"></span><span id="sound-label">声音开</span></button>
-        <span id="best" class="best"></span>
+        <div class="loop-stats"><span id="streak" class="best"></span><span id="best" class="best"></span></div>
         <button id="pause" class="quiet" type="button" hidden>Pause</button>
       </footer>
     </div>
@@ -315,6 +323,9 @@ h1 strong {
         <h2 id="overlay-title"></h2>
         <p id="overlay-note"></p>
         <div class="result-score" id="result-score"></div>
+        <label id="real-action" class="real-action" hidden>
+          <input type="checkbox"> <span>今天在世界里真实说了一句（记入 4 列日志）</span>
+        </label>
         <button id="continue" class="primary" type="button"></button>
         <div class="secondary-actions">
           <button id="retry" class="quiet" type="button">重打本关</button>
@@ -349,7 +360,7 @@ const question = (prompt, choices, answer, note) => ({ prompt, choices, answer, 
 
 const LEVELS = [
   {
-    name: '说服上下位', topic: '领导说「再想想」', seconds: 17, required: 2,
+    name: '说服上下位', topic: '领导说「再想想」', seconds: 17, required: 2, grade: 'D',
     questions: [
       question('你提的方案被驳回：「这个不行，再想想。」你开口第一句是？',
         ['「收到。这事要成，B 段有个坑，我备了替代方案。您偏哪条，我按哪条推。」',
@@ -369,7 +380,7 @@ const LEVELS = [
     ],
   },
   {
-    name: '拒绝不伤面子', topic: '同事甩活', seconds: 16, required: 2,
+    name: '拒绝不伤面子', topic: '同事甩活', seconds: 16, required: 2, grade: 'A',
     questions: [
       question('同事（第 3 次派活）：「帮我看看这个，就五分钟。」你手上两件要交。回？',
         ['「我手上今天有两件要交，这个接不了。赶工我怕做砸，你问下 X？」',
@@ -389,7 +400,7 @@ const LEVELS = [
     ],
   },
   {
-    name: '饭局避坑', topic: '亲戚问收入', seconds: 15, required: 2,
+    name: '饭局避坑', topic: '亲戚问收入', seconds: 15, required: 2, grade: 'D',
     questions: [
       question('亲戚问：「你一个月赚多少啊？」你不想答。开口？',
         ['「还真说不出多细。我最近正琢磨转 X，比这事有意思多了——你们听过 X 吗？」',
@@ -409,7 +420,7 @@ const LEVELS = [
     ],
   },
   {
-    name: '电梯闲聊', topic: '20 秒开口', seconds: 14, required: 2,
+    name: '电梯闲聊', topic: '20 秒开口', seconds: 14, required: 2, grade: 'B',
     questions: [
       question('电梯里半熟人，20 秒，要开口。先说哪句？',
         ['「这两天忙啥呢？今天最上头的是哪件事？」',
@@ -429,7 +440,7 @@ const LEVELS = [
     ],
   },
   {
-    name: '送礼说话', topic: '年末看领导', seconds: 13, required: 2,
+    name: '送礼说话', topic: '年末看领导', seconds: 13, required: 2, grade: 'D',
     questions: [
       question('年末带土特产去看帮过你的领导。出门前过 C4 算账，先问自己？',
         ['「我预期回报写得出来吗：他持续认可我、关键节点不使绊子。写得出来才送。」',
@@ -449,8 +460,8 @@ const LEVELS = [
     ],
   },
 ];
-
 ;
+
 /* ===== sdk.js ===== */
 /**
  * Channel-agnostic OpenDesignGameSDK baseline adapter (Tier-1) for comm-arena.
@@ -649,8 +660,8 @@ function bootstrapGameSdk(id = 'comm-arena') {
     window.setInterval(poll, 200);
   }
 }
-
 ;
+
 /* ===== audio.js ===== */
 // A short FM pluck and filtered air pop give each answer its own game-show cue.
 function createAudio() {
@@ -745,11 +756,9 @@ function createAudio() {
     },
   };
 }
-
 ;
+
 /* ===== game.js ===== */
-
-
 function createGame(random = Math.random) {
   const fresh = (stage = 0) => ({
     phase: 'title', stage, index: 0, time: LEVELS[stage].seconds, score: 0,
@@ -857,11 +866,9 @@ function createGame(random = Math.random) {
     drainEvents: () => events.splice(0),
   };
 }
-
 ;
+
 /* ===== renderer.js ===== */
-
-
 const TAU = Math.PI * 2;
 const stars = Array.from({ length: 38 }, (_, i) => ({
   x: ((i * 133 + 19) % 391) / 391,
@@ -1170,15 +1177,65 @@ function createRenderer(canvas, effects, cabinet, heroArt, motionLayer) {
     },
   };
 }
-
 ;
+
+/* ===== loop.js ===== */
+// loop.js — 纯函数习惯回路逻辑（无 DOM，可 headless 单测）。
+// 4 列日志一行 = { d: 'YYYY-MM-DD', t: 关卡名, g: 证据级, a: 0|1(今日真实行动), ok, total, wrong }
+// 周聚合喂 4 周验证：A 级率 / 真实行动数 / 走满层数 / 红线数。
+
+const pad2 = n => String(n).padStart(2, '0');
+
+function todayStr(date = new Date()) {
+  return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+}
+
+// 连续天数：从"今天"（或昨天）往回数，每天至少一行 a===1。中间断=停。
+function streakDays(rows, today) {
+  const active = new Set(rows.filter(r => r.a === 1).map(r => r.d));
+  if (active.size === 0) return 0;
+  const dayMs = 86400000;
+  let cursor = new Date(today + 'T00:00:00').getTime();
+  // 允许今天还没打卡：从昨天起算连续
+  if (!active.has(today)) cursor -= dayMs;
+  let n = 0;
+  for (;;) {
+    const key = todayStr(new Date(cursor));
+    if (!active.has(key)) break;
+    n += 1;
+    cursor -= dayMs;
+    if (n > 3650) break; // 防呆
+  }
+  return n;
+}
+
+// 周聚合：最近 7 天（含今天）。
+function weekStats(rows, today) {
+  const dayMs = 86400000;
+  const t0 = new Date(today + 'T00:00:00').getTime();
+  const lo = new Date(t0 - 6 * dayMs);
+  const loStr = lo.getFullYear() + '-' + pad2(lo.getMonth() + 1) + '-' + pad2(lo.getDate());
+  const wk = rows.filter(r => r.d >= loStr && r.d <= today);
+  const total = wk.length;
+  const real = wk.filter(r => r.a === 1).length;
+  const gradeA = wk.filter(r => r.g === 'A').length;
+  const gradeARate = total ? Math.round((gradeA / total) * 100) : 0;
+  // 走满层数：电梯闲聊（t 含"电梯"）ok===total 的会话数
+  const fullLayer = wk.filter(r => r.t.includes('电梯') && r.ok === r.total).length;
+  // 红线数：A/D 级关卡里的错误答案总数
+  const redline = wk.filter(r => r.g === 'A' || r.g === 'D').reduce((s, r) => s + (r.wrong || 0), 0);
+  return { total, real, gradeA, gradeARate, fullLayer, redline };
+}
+
+// 追加一行；同 关卡+日期 重复=覆盖（重打本关不刷数据）。
+function appendRow(rows, row) {
+  const next = rows.filter(r => !(r.d === row.d && r.t === row.t));
+  next.push(row);
+  return next;
+}
+;
+
 /* ===== main.js ===== */
-
-
-
-
-
-
 const game = createGame();
 const audio = createAudio();
 const PHASE = { title: 'ready', playing: 'playing', paused: 'paused', victory: 'win', gameover: 'loss' };
@@ -1206,6 +1263,46 @@ function save() {
 }
 
 const settings = readSave();
+
+// ---- 习惯回路：4 列日志（日期|关卡|级|真实行动）+ 连续天数 + 周聚合 ----
+const LOG_KEY = 'comm-arena.log';
+function readLog() {
+  try {
+    const rows = JSON.parse(sdkStorage.getItem(LOG_KEY));
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+function writeLog(rows) {
+  try {
+    sdkStorage.setItem(LOG_KEY, JSON.stringify(rows));
+  } catch {
+    // 日志写不进时游戏照常可玩（与 settings 同策略）。
+  }
+}
+let log = readLog();
+let stageWrong = 0;
+
+function syncStreak() {
+  const today = todayStr();
+  const s = streakDays(log, today);
+  const w = weekStats(log, today);
+  element.streak.textContent = w.total
+    ? `连 ${s} 天 · 本周真实行动 ${w.real} 次 · A 级 ${w.gradeARate}%`
+    : '勾「真实行动」开 4 列日志';
+}
+
+function logStageEnd(realAction) {
+  const level = game.level();
+  log = appendRow(log, {
+    d: todayStr(), t: level.name, g: level.grade, a: realAction ? 1 : 0,
+    ok: game.state.correct, total: level.questions.length, wrong: stageWrong,
+  });
+  writeLog(log);
+  syncStreak();
+}
+const realActionChecked = () => element['real-action'].querySelector('input').checked;
 
 function runSelfTests() {
   const checks = {};
@@ -1314,8 +1411,8 @@ const element = Object.fromEntries([
   'canvas', 'effects', 'title-screen', 'play-screen', 'stage-select', 'stage-number', 'stage-name',
   'previous', 'next', 'play', 'round-index', 'round-name', 'score', 'clock-fill', 'seconds',
   'question-index', 'question', 'answers', 'feedback-title', 'feedback-note', 'sound',
-  'sound-label', 'best', 'pause', 'overlay', 'overlay-kicker', 'overlay-title', 'overlay-note',
-  'result-score', 'continue', 'retry', 'menu',
+  'sound-label', 'best', 'streak', 'pause', 'overlay', 'overlay-kicker', 'overlay-title', 'overlay-note',
+  'result-score', 'real-action', 'continue', 'retry', 'menu',
 ].map(id => [id, byId(id)]));
 const layer = document.querySelector('.motion-layer');
 const renderer = createRenderer(element.canvas, element.effects, document.querySelector('.cabinet'),
@@ -1438,6 +1535,7 @@ function syncScreen() {
       : '答对 ' + correct + ' / ' + total + ' 题。' + (won ? '漂亮。' : '答对 ' + game.level().required + ' 题才能过这关。');
     element['result-score'].textContent = paused ? '' : format(score) + ' 分';
     element['result-score'].hidden = paused;
+    element['real-action'].hidden = !(!paused && (phase === 'victory' || phase === 'gameover'));
     element.continue.textContent = paused ? '继续' : finale ? '选关卡' : won ? '下一关' : '再来一次';
     element.retry.hidden = phase === 'gameover';
     element.menu.hidden = finale;
@@ -1449,7 +1547,8 @@ function syncScreen() {
 
 function processEvents() {
   for (const event of game.drainEvents()) {
-    if (event.type === 'start') renderer.clear();
+    if (event.type === 'start') { stageWrong = 0; renderer.clear(); }
+    else if (event.type === 'wrong' || event.type === 'timeout') stageWrong += 1;
     const anchor = event.choice === null || event.choice === undefined ? null : answerButtons[event.choice].button.getBoundingClientRect();
     renderer.burst(event, anchor);
     audio.play(event.type, event.streak ?? event.second);
@@ -1485,13 +1584,19 @@ element.next.addEventListener('click', () => userAction({ type: 'select_stage', 
 stageSelect.addEventListener('change', () => userAction({ type: 'select_stage', stage: Number(stageSelect.value) }));
 element.play.addEventListener('click', () => userAction('start'));
 element.pause.addEventListener('click', () => userAction('pause'));
-element.retry.addEventListener('click', () => userAction('restart'));
-element.menu.addEventListener('click', () => userAction('menu'));
+element.retry.addEventListener('click', () => {
+  if (game.state.phase === 'gameover') logStageEnd(realActionChecked());
+  userAction('restart');
+});
+element.menu.addEventListener('click', () => {
+  if (game.state.phase === 'victory') logStageEnd(realActionChecked());
+  userAction('menu');
+});
 element.continue.addEventListener('click', () => {
   const { phase, stage } = game.state;
   if (phase === 'paused') userAction('resume');
-  if (phase === 'gameover') userAction('restart');
-  if (phase === 'victory') userAction(stage + 1 < LEVELS.length ? 'next_level' : 'menu');
+  if (phase === 'gameover') { logStageEnd(realActionChecked()); userAction('restart'); }
+  if (phase === 'victory') { logStageEnd(realActionChecked()); userAction(stage + 1 < LEVELS.length ? 'next_level' : 'menu'); }
 });
 element.sound.addEventListener('click', () => {
   settings.mute = !settings.mute;
@@ -1541,12 +1646,29 @@ function frame(now) {
   renderer.draw(dt, elapsed, game.state.phase);
   requestAnimationFrame(frame);
 }
+// 兜底：rAF 不被泵时（headless 虚拟时间 / 小程序容器后台）用 20ms 间隔补步。
+// 守卫 >15ms = "帧迟到"才补：正常 60fps 下 rAF 每 ~16.7ms 更新 lastFrame，间隔 tick 看到差值 ≤4ms → 不双步。
+setInterval(() => {
+  const now = performance.now();
+  if (now - lastFrame > 15) frame(now);
+}, 20);
+
+// 验证数据出口（4 周复盘 / cron 可读）：4 列日志 + 连续天数 + 周聚合。
+window.__commLog = {
+  rows: () => log.slice(),
+  streak: () => streakDays(log, todayStr()),
+  week: () => weekStats(log, todayStr()),
+  today: todayStr(),
+};
 
 syncSound();
+syncStreak();
 syncBest();
 syncScreen();
 requestAnimationFrame(frame);
 bootstrapGameSdk('comm-arena');
+;
+
 
 </script>
 </body>
