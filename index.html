@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>沟通训练场 COMM · 选一句你要说的话</title>
+<meta name="description" content="五个真实沟通场景 · 选一句你要说的话 · 判据在壳里。免费单文件游戏，无账号。">
+<style>
+  :root { --bg:#0a0f1e; --ink:#171f33; --yellow:#ffd166; --purple:#b5179e; --card:#111827; --line:#26304a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:#f4f6fb; font:16px/1.55 system-ui,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:0 16px 60px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; margin:20px 0 8px; padding:4px 10px; border:1.5px solid var(--yellow); border-radius:8px; color:var(--yellow); font:700 12px system-ui; letter-spacing:.08em; }
+  h1 { font-size:34px; margin:6px 0 4px; letter-spacing:.02em; }
+  .sub { color:#a9b4d0; margin:0 0 18px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; }
+  a.btn { flex:1 1 160px; text-align:center; padding:12px 14px; border-radius:12px; font:700 15px system-ui; text-decoration:none; }
+  .btn-go { background:var(--yellow); color:var(--ink); }
+  .btn-dl { border:1.5px solid var(--line); color:#f4f6fb; background:var(--card); }
+  #play { margin:26px 0; display:flex; justify-content:center; }
+  #play iframe { width:100%; max-width:480px; height:854px; border:2px solid var(--line); border-radius:16px; background:var(--card); }
+  h2 { font-size:20px; margin:34px 0 10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px; }
+  .card b { color:var(--yellow); display:block; margin-bottom:4px; }
+  .card span { color:#a9b4d0; font-size:13px; }
+  .tag { display:inline-block; margin-top:6px; font:700 11px system-ui; padding:2px 8px; border-radius:99px; background:var(--purple); color:#fff; }
+  .note { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px; color:#a9b4d0; font-size:13px; }
+  .note b { color:#f4f6fb; }
+  footer { margin-top:40px; color:#5b6785; font-size:12px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">COMM 沟通训练场</span>
+  <h1>选一句你要说的话</h1>
+  <p class="sub">五个真实场景 · 判据在壳里 · 每题 17 秒。免费、单文件、无账号。</p>
+  <div class="btns">
+    <a class="btn btn-go" href="#play">立即开练 ↓</a>
+    <a class="btn btn-dl" href="game.html" download="comm-arena.html">下载单文件版</a>
+  </div>
+
+  <div id="play">
+    <iframe src="game.html" title="沟通训练场"></iframe>
+  </div>
+
+  <h2>五个关卡</h2>
+  <div class="grid">
+    <div class="card"><b>① 说服上下位</b><span>方案被驳回，开口第一句</span><span class="tag">A 级锚</span></div>
+    <div class="card"><b>② 拒绝不伤面子</b><span>三层公式：缓冲+明确不+给替代</span><span class="tag">A 级锚</span></div>
+    <div class="card"><b>③ 饭局避坑</b><span>劝酒/捧杀/情感勒索三闸</span><span class="tag">B 级</span></div>
+    <div class="card"><b>④ 电梯闲聊</b><span>四层递进：事实→感受→立场→行动</span><span class="tag">B 级</span></div>
+    <div class="card"><b>⑤ 送礼说话</b><span>礼物价值 ≠ 话的价值</span><span class="tag">D 级（声明局限）</span></div>
+    <div class="card"><b>证据分级</b><span>A=meta-analysis / B=系统综述 / D=课程叙事（局限已声明，不外推因果）</span></div>
+  </div>
+
+  <div class="note" style="margin-top:26px">
+    <b>怎么才算练到：</b>游戏内点击只是演练。每关结束勾「今日真实行动」——今天在世界里真的说一句——这一勾才进 4 周验证数据。积分只做提醒，核心循环是真实对话。
+  </div>
+
+  <footer>
+    游戏结构 100% 复刻 <a href="https://github.com/nexu-io/opengame" style="color:#5b6785">nexu-io/opengame</a> daily-meme-quiz（Apache-2.0），内容层（五场景题目/判据）原创。
+    单文件 65KB，零外部依赖；存档在浏览器本地（localStorage）。
+  </footer>
+</div>
+</body>
+</html>

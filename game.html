@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120c29">
+  <title>沟通训练场</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  --ink: #120c29;
+  --paper: #fff9f3;
+  --lemon: #f5ff88;
+  --lilac: #d5bcff;
+  --mint: #70f4d3;
+  --coral: #ff9eb3;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 46%, #281847, #100b1f 63%, #090713);
+  color: var(--paper);
+}
+button, select { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, select:focus-visible, .stage-label:focus-within { outline: 2px solid var(--mint); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .34; }
+.cabinet {
+  position: relative;
+  width: min(100vw, max(390px, 56.25dvh), 506px);
+  height: min(100dvh, 900px);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #9e79f638, 0 30px 100px #06020caa;
+  container-type: size;
+  --gutter: clamp(15px, 5.65cqw, 28px);
+}
+.motion-layer, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+canvas { touch-action: none; pointer-events: none; }
+.masthead {
+  position: absolute;
+  z-index: 1;
+  top: max(19px, env(safe-area-inset-top));
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.brand-mark {
+  display: grid;
+  width: 32px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 10px 10px 10px 3px;
+  background: linear-gradient(155deg, #fcffd0, var(--lemon) 58%, #b0d847);
+  box-shadow: 0 3px #6a8031, inset 0 1px #fff, 0 3px 16px #eaff6140;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 950;
+  transform: rotate(-8deg);
+}
+.brand-name { font-size: 10px; font-weight: 850; letter-spacing: .15em; line-height: 1.3; }
+.brand-name span { display: block; color: var(--lilac); font-size: 9px; letter-spacing: .24em; }
+.screen {
+  position: absolute;
+  inset: max(64px, calc(env(safe-area-inset-top) + 48px)) var(--gutter) max(58px, calc(env(safe-area-inset-bottom) + 46px));
+  min-width: 0;
+}
+.title-screen { display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
+.hero { text-align: center; }
+.hero-art { height: clamp(100px, 27cqh, 245px); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-weight: 950; line-height: .81; letter-spacing: -.075em; transform: rotate(-5deg); }
+h1 span {
+  display: block;
+  color: var(--paper);
+  font-size: clamp(34px, 12cqw, 62px);
+  text-shadow: 0 3px #7755c8, 0 6px #362267, 0 9px 18px #10061d;
+}
+h1 strong {
+  display: block;
+  margin-top: .075em;
+  font-size: clamp(68px, 25.5cqw, 132px);
+  color: var(--lemon);
+  text-shadow: 0 2px #fbffbc, 0 5px #c7e15c, 0 9px #81983a, 0 13px #402875, 0 18px 24px #10061d;
+}
+.hero p { margin-top: clamp(18px, 3.4cqh, 32px); color: #e7dcff; font-size: clamp(13px, 3.8cqw, 17px); font-weight: 620; }
+.launch { display: grid; gap: 13px; width: min(100%, 380px); margin-inline: auto; }
+.stage-picker {
+  display: grid;
+  grid-template-columns: 47px minmax(0, 1fr) 47px;
+  align-items: center;
+  border: 1px solid #bb9aff61;
+  border-radius: 17px;
+  min-height: 65px;
+  background: linear-gradient(165deg, #422a76e6, #25183ee8 80%);
+  box-shadow: 0 5px #140b2d, inset 0 1px #e4bfff26;
+}
+.arrow { height: 47px; border: 0; background: transparent; color: var(--lilac); font-size: 30px; line-height: 1; border-radius: 11px; }
+.arrow:not(:disabled):hover { background: #d8b4ff1e; color: white; }
+.stage-label { position: relative; display: grid; place-items: center; gap: 3px; padding: 7px 0; border-radius: 9px; }
+.stage-label select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.stage-label option { background: #2b1b4b; color: var(--paper); }
+#stage-number, .eyebrow { color: var(--lilac); font-size: 10px; font-weight: 820; letter-spacing: .15em; line-height: 1.3; }
+#stage-name { font-size: clamp(15px, 4.8cqw, 22px); font-weight: 780; line-height: 1.1; }
+.primary {
+  min-height: clamp(52px, 7.5cqh, 70px);
+  width: 100%;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fdffce 0%, var(--lemon) 42%, #d6f06b 100%);
+  box-shadow: inset 0 2px #ffffffbf, inset 0 -2px #b9d852, 0 5px #8aa73c, 0 10px 24px #0d082aaf;
+  font-size: clamp(17px, 5cqw, 25px);
+  font-weight: 950;
+  letter-spacing: .055em;
+  transition: filter .15s, transform .15s;
+}
+.primary:hover { filter: brightness(1.08); }
+.primary:active { transform: translateY(3px); }
+.play { position: relative; }
+.play-glyph {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 11px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+}
+.footer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 44px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  inset-inline: var(--gutter);
+  border-top: 1px solid #d1b1ff31;
+}
+.quiet {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 7px;
+  background: transparent;
+  color: #e6d7ff;
+  font-size: 12px;
+  font-weight: 730;
+  white-space: nowrap;
+}
+.quiet:hover { background: #d8b4ff1e; }
+#sound { display: flex; align-items: center; gap: 6px; }
+.speaker { width: 12px; height: 12px; background: currentColor; clip-path: polygon(0 29%, 31% 29%, 64% 0, 64% 100%, 31% 71%, 0 71%, 0 29%, 75% 29%, 81% 10%, 100% 29%, 100% 71%, 81% 90%, 75% 72%, 85% 61%, 85% 39%, 75% 29%); }
+#sound[aria-pressed="false"] .speaker { clip-path: polygon(0 29%, 31% 29%, 64% 0, 64% 100%, 31% 71%, 0 71%); }
+.best { color: var(--lilac); font-size: 10px; font-weight: 780; letter-spacing: .1em; white-space: nowrap; }
+.play-screen { display: flex; flex-direction: column; justify-content: center; gap: clamp(5px, 1.7cqh, 15px); }
+.round-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
+.round-head h2 { margin-top: 2px; font-size: clamp(20px, 6.5cqw, 33px); line-height: 1; letter-spacing: -.04em; }
+.score { display: grid; text-align: right; }
+.score strong { color: var(--lemon); font-size: clamp(21px, 6.3cqw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
+.clock { display: flex; align-items: center; gap: 8px; }
+.clock-track { flex: 1; height: 9px; overflow: hidden; border-radius: 12px; background: #0e0928; box-shadow: 0 1px #ab80f755; }
+#clock-fill { width: 100%; height: 100%; transform-origin: left; border-radius: inherit; background: linear-gradient(180deg, #cafff0, var(--mint)); box-shadow: 0 0 12px #69f7d8a0; }
+.clock.urgent #clock-fill { background: linear-gradient(#ffdfc4, #ff819f); }
+#seconds { min-width: 3ch; color: var(--mint); text-align: right; font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.clock.urgent #seconds { color: var(--coral); }
+.question-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(106px, 20.5cqh, 185px);
+  gap: clamp(5px, 1.2cqh, 10px);
+  padding: clamp(12px, 4.8cqw, 24px);
+  border: 1px solid #b99af77a;
+  border-radius: 20px;
+  background: linear-gradient(151deg, #6043a8f5, #2c1b54fa 82%);
+  box-shadow: inset 0 1px #f1d9ff49, 0 5px #20133a, 0 12px 28px #10091c63;
+}
+.question-card h3 { font-size: clamp(17px, 5.5cqw, 27px); font-weight: 830; line-height: 1.16; letter-spacing: -.028em; outline: none; }
+.answers { display: grid; gap: clamp(5px, 1.05cqh, 9px); }
+.answer {
+  display: grid;
+  grid-template-columns: 27px auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(42px, 7cqh, 65px);
+  padding: 5px 11px;
+  border: 1px solid #ad87f254;
+  border-radius: 13px;
+  background: linear-gradient(170deg, #402b6e, #291b48);
+  box-shadow: inset 0 1px #ebcaff21, 0 3px #160d2e;
+  color: var(--paper);
+  text-align: left;
+  font-size: clamp(13px, 3.9cqw, 18px);
+  font-weight: 730;
+  line-height: 1.15;
+}
+.answer:hover:not([aria-disabled="true"]) { background: linear-gradient(170deg, #6747a7, #3d2866); }
+.answer:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+.answer[aria-disabled="true"] { cursor: default; }
+.answer .letter { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: #d3b0ff21; font-size: 11px; color: #eddcff; font-weight: 900; }
+.answer.hit { border-color: #a3ffe8; background: linear-gradient(170deg, #287961, #174942); }
+.answer.miss { border-color: #ff98ad; background: linear-gradient(170deg, #923f65, #592241); }
+.answer.hit .letter { color: var(--mint); }
+.answer.miss .letter { color: var(--coral); }
+.feedback { height: clamp(42px, 8cqh, 65px); font-size: clamp(11px, 3.4cqw, 15px); line-height: 1.22; color: #f3e8ff; }
+.feedback strong { display: block; color: var(--mint); margin-bottom: 3px; }
+.feedback.miss strong { color: var(--coral); }
+.overlay { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: var(--gutter); background: #100922bc; }
+.result-card {
+  width: min(100%, 370px);
+  padding: clamp(18px, 6.5cqw, 32px);
+  border-radius: 23px;
+  border: 1px solid #c8a6ff82;
+  background: linear-gradient(155deg, #4b3281, #221639);
+  box-shadow: inset 0 1px #f4dfff47, 0 7px #130b28, 0 30px 65px #0e062a;
+  text-align: center;
+}
+.result-card h2 { margin-block: 8px; color: var(--paper); font-size: clamp(34px, 11cqw, 54px); line-height: .98; font-weight: 950; letter-spacing: -.055em; text-shadow: 0 4px #704bb8; }
+#overlay-note { color: #ecdeff; font-size: 14px; line-height: 1.4; }
+.result-score { min-height: 44px; margin-block: 9px; color: var(--lemon); font-size: 23px; font-weight: 850; }
+.secondary-actions { display: flex; justify-content: center; gap: 15px; margin-top: 11px; }
+@container (max-height: 620px) {
+  .masthead { top: 12px; }
+  .screen { top: 51px; bottom: 47px; }
+  .footer { bottom: 4px; min-height: 40px; }
+  .hero-art { height: clamp(62px, 22cqh, 138px); }
+  .hero p { margin-top: 17px; }
+  .stage-picker { min-height: 50px; }
+  .launch { gap: 9px; }
+}
+@container (max-height: 510px) {
+  .screen { gap: 5px; }
+  h1 span { font-size: clamp(28px, 8cqw, 40px); }
+  h1 strong { font-size: clamp(50px, 16cqw, 81px); }
+  .hero p { margin-top: 12px; }
+  .question-card { min-height: 74px; padding-block: 7px; }
+  .answer { min-height: 34px; }
+  .feedback { height: 37px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+#effects { z-index: 2; }
+
+</style>
+</head>
+<body>
+  <main class="cabinet" aria-label="沟通训练场">
+    <div class="motion-layer">
+      <canvas id="canvas" aria-hidden="true"></canvas>
+      <header class="masthead">
+        <span class="brand-mark" aria-hidden="true">?</span>
+        <span class="brand-name">COMM<span>沟通训练场</span></span>
+      </header>
+      <section id="title-screen" class="screen title-screen" aria-labelledby="title">
+        <div class="hero">
+          <div class="hero-art" aria-hidden="true"></div>
+          <h1 id="title"><span>沟通</span><strong>训练场</strong></h1>
+          <p>五个真实场景 · 判据在壳里 · 选一句你要说的话。</p>
+        </div>
+        <div class="launch">
+          <div class="stage-picker">
+            <button id="previous" class="arrow" type="button" aria-label="上一关">‹</button>
+            <label class="stage-label">
+              <span id="stage-number"></span>
+              <span id="stage-name"></span>
+              <select id="stage-select" aria-label="Choose a stage"></select>
+            </label>
+            <button id="next" class="arrow" type="button" aria-label="下一关">›</button>
+          </div>
+          <button id="play" class="primary play" type="button">开练 <span class="play-glyph" aria-hidden="true"></span></button>
+        </div>
+      </section>
+
+      <section id="play-screen" class="screen play-screen" aria-label="沟通演练回合" hidden>
+        <header class="round-head">
+          <div><p class="eyebrow" id="round-index"></p><h2 id="round-name"></h2></div>
+          <div class="score"><span class="eyebrow">分数</span><strong id="score">0</strong></div>
+        </header>
+        <div class="clock">
+          <div class="clock-track" aria-hidden="true"><div id="clock-fill"></div></div>
+          <span id="seconds" aria-label="Seconds remaining"></span>
+        </div>
+        <div class="question-card">
+          <p class="eyebrow" id="question-index"></p>
+          <h3 id="question" tabindex="-1"></h3>
+        </div>
+        <div class="answers" id="answers" aria-label="选项"></div>
+        <div class="feedback" aria-live="polite" aria-atomic="true">
+          <strong id="feedback-title"></strong><span id="feedback-note"></span>
+        </div>
+      </section>
+
+      <canvas id="effects" aria-hidden="true"></canvas>
+      <footer class="footer">
+        <button id="sound" class="quiet" type="button" aria-label="声音" aria-pressed="true"><span class="speaker" aria-hidden="true"></span><span id="sound-label">声音开</span></button>
+        <span id="best" class="best"></span>
+        <button id="pause" class="quiet" type="button" hidden>Pause</button>
+      </footer>
+    </div>
+
+    <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden>
+      <div class="result-card">
+        <p class="eyebrow" id="overlay-kicker"></p>
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-note"></p>
+        <div class="result-score" id="result-score"></div>
+        <button id="continue" class="primary" type="button"></button>
+        <div class="secondary-actions">
+          <button id="retry" class="quiet" type="button">重打本关</button>
+          <button id="menu" class="quiet" type="button">选关卡</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+/* ===== config.js ===== */
+const RULES = {
+  revealTime: 2.5,
+  basePoints: 100,
+  speedBonus: 100,
+  streakBonus: 30,
+  streakCap: 5,
+  maxFrame: 0.05,
+};
+
+const PALETTE = {
+  ink: '#101726',
+  night: '#182238',
+  violet: '#3f6fae',
+  lilac: '#9db8e8',
+  lemon: '#ffd166',
+  mint: '#70f4d3',
+  coral: '#ff819f',
+  white: '#f4f7fd',
+};
+
+const question = (prompt, choices, answer, note) => ({ prompt, choices, answer, note });
+
+const LEVELS = [
+  {
+    name: '说服上下位', topic: '领导说「再想想」', seconds: 17, required: 2,
+    questions: [
+      question('你提的方案被驳回：「这个不行，再想想。」你开口第一句是？',
+        ['「收到。这事要成，B 段有个坑，我备了替代方案。您偏哪条，我按哪条推。」',
+         '「我琢磨了一个月，您怎么就不能理解呢？」',
+         '「那我再改改，等您有空再说。」'], 0,
+        '过第四闸＝先拆「付出包装成施压」的筹码句（情感勒索闸，D级）→ 同目标重框「这事要成」（上下位变共同目标）。源：soft-influence-machine。'),
+      question('他坚持原判断。不顶牛、也不放弃，最稳的一句是？',
+        ['「您坚持的这条我认同。如果走 B，我补两条兜底，您看要不要我跑一轮数据再拍板？」',
+         '「行行行，按您说的来。」',
+         '「我觉得您的判断有问题。」'], 0,
+        '不顶牛：先承认对方价值（认同半句）再给路径；「兜底 + 数据再拍板」把决定权还回去，同时留了钩子。恭维剂量：半句足量，别升华。源：soft-influence-machine。'),
+      question('谈崩收线前，留什么钩子最对？',
+        ['「那我今天按这条推，周三再跟您对一次进展。」',
+         '「好的好的。」（当场剪线）',
+         '「您再想想，我随时等您消息。」（无限期挂起）'], 0,
+        '过线＝他拍板或给选择。具体钩子（时间 + 动作）让对话有下文；「随时」= 把球踢回给对方等于没有下文。源：soft-influence-machine（同目标重框 + 收线判据）。'),
+    ],
+  },
+  {
+    name: '拒绝不伤面子', topic: '同事甩活', seconds: 16, required: 2,
+    questions: [
+      question('同事（第 3 次派活）：「帮我看看这个，就五分钟。」你手上两件要交。回？',
+        ['「我手上今天有两件要交，这个接不了。赶工我怕做砸，你问下 X？」',
+         '「行吧，我看看。」（嘴上答应，心里记账）',
+         '「你老把活甩给我，你自己就不想想？」'], 0,
+        '三层拒绝公式：缓冲半句 + 明确「不」+ 给替代。不接绑架、不升级冲突。A级锚：断言训练 g=0.62–1.21（meta）。源：people-pleasing-recovery。'),
+      question('他回：「你这点事都不帮？」——绑架来了。接？',
+        ['「真不是不想帮，今天这两件交了才有空。明天我可以看看。」',
+         '「行行行，帮你帮你，别说了。」',
+         '「帮不帮看交情。交情这东西不是这么算的。」'], 0,
+        '重复一次边界句（不升级、不接绑架词）。「明天可以看」= 给替代保住关系。总忍让换不来尊重——不平等诊断：他总索取 × 你总忍让。源：people-pleasing-recovery（D级诊断 + A级锚）。'),
+      question('这段关系本身要不要修？先诊断：',
+        ['他总索取 × 我总忍让 = 不平等关系，拒绝就是修复的起点',
+         '他最近太忙了，帮一把无妨',
+         '忍一忍就过去了'], 0,
+        '先诊断再拒绝：不平等关系里「帮一把」= 续命旧模式。拒绝一个要求 ≠ 拒绝这个人。源：people-pleasing-recovery 不平等诊断（D级）。'),
+    ],
+  },
+  {
+    name: '饭局避坑', topic: '亲戚问收入', seconds: 15, required: 2,
+    questions: [
+      question('亲戚问：「你一个月赚多少啊？」你不想答。开口？',
+        ['「还真说不出多细。我最近正琢磨转 X，比这事有意思多了——你们听过 X 吗？」',
+         '「跟你有什么关系，少打听。」',
+         '（沉默 10 秒）「呃……也那样吧。」'], 0,
+        '转移节奏判据：接半句（不当场翻脸）+ 递引子（把球交给新话题）。太生硬=翻车，太慢=熄火。过线＝他没察觉被转移且接住了新话题。源：open-questioning-engine 转移节奏（D级）。'),
+      question('气氛到了，你要走了。怎么离？',
+        ['「今天聊得开心，我还有点事，先走一步，下次我组局。」',
+         '（悄悄溜出门）',
+         '「还没到点呢，再坐会儿吧。」（明明要走了）'], 0,
+        '离场技巧：提前打招呼 + 给下一次（「我组局」= 把主动权拿回来）。悄悄溜=失礼，主人要替你说。源：social-intelligence-rules（D级场合判据）。'),
+      question('同桌人提收入攀比。你接？',
+        ['「咱们不聊这个了，说说 X 那边最近怎么样？」（递回中性区）',
+         '「我那个……其实还行，就是没他多。」',
+         '「对对对，现在都不容易。」（被带跑）'], 0,
+        '一接收入对比 = 把自己放到比下去的位置。把话题递回中性区，不下场。源：social-intelligence-rules 场合权力确认（D级）。'),
+    ],
+  },
+  {
+    name: '电梯闲聊', topic: '20 秒开口', seconds: 14, required: 2,
+    questions: [
+      question('电梯里半熟人，20 秒，要开口。先说哪句？',
+        ['「这两天忙啥呢？今天最上头的是哪件事？」',
+         '「就那样，没忙啥。」',
+         '「您孩子最近成绩怎么样？」（进禁区）'], 0,
+        '①当下层：先问出他「具体的一件事」（不是「还行」）。B级锚：一周找陌生人说 2 分钟话 → 尴尬降、效果持续一周后（Sandstrom & Dunn 2014 RCT）。源：open-questioning-engine 四层状态机。'),
+      question('他答得干：「没事儿。」卡住了。救？',
+        ['「那你还记得吗，上回……？」（容错钩子拉回共鸣层）',
+         '「那以后你打算咋办？」（卡着硬跳层）',
+         '（尬笑，盯楼层数）'], 0,
+        '容错钩子：卡层就拉回 ③共鸣层，不硬转 ④。「以后打算」= 硬跳，双方尴尬翻倍。这是练 ③ 层「获得」关的关键动作。源：open-questioning-engine（B级锚 + D级方法）。'),
+      question('他接住了，聊起来了。别犯哪条？',
+        ['不硬转 ④：先让 ③ 共鸣跑稳，再考虑往 ④ 递',
+         '立刻跳到「那以后你打算咋办？」',
+         '聊两句就撤（共鸣都没建立）'], 0,
+        '④层时机判据：③稳了才递 ④。过早=把天聊死（头号原因），过晚=错过「获得」。源：open-questioning-engine 四层状态机（D级方法，走满 ③ 记 1 次）。'),
+    ],
+  },
+  {
+    name: '送礼说话', topic: '年末看领导', seconds: 13, required: 2,
+    questions: [
+      question('年末带土特产去看帮过你的领导。出门前过 C4 算账，先问自己？',
+        ['「我预期回报写得出来吗：他持续认可我、关键节点不使绊子。写得出来才送。」',
+         '「送都送了，到时候再说吧。」',
+         '「这个很贵的，回头有好事您别忘我。」（把账说破）'], 0,
+        'C4 算账铁律：预期回报写不出来 = 别送，换请吃饭 / 帮小忙。账在心里、别说破——说破 = 买卖。源：gift-judgment C4（D级自检）。'),
+      question('到门口了。开口配一句不点破的话？',
+        ['「正好路过，想起您前阵子说 X，带了点这个，家里尝尝。」',
+         '（放门口转身就走）',
+         '「特意托人带的，够意思吧？」（动机抬到「特意」= 施压）'], 0,
+        'C5 无形情谊：动机降到「顺手」（正好路过），对方轻松收下且知道谢谁。扔下就跑 = 收的人不自在，礼送砸一半。源：gift-judgment C5（D级）。'),
+      question('他推辞：「拿回去吧，下次别破费了。」接？',
+        ['「您拿着别客气，下次有好事才不觉得突兀。」',
+         '「都送到手上了，您总得收下吧？」（顶回去）',
+         '「那行，我放门口了」（又扔下就跑）'], 0,
+        '推辞被顶回去 = 当场把情分说成买卖。给台阶（「别客气」）+ 留钩子（「下次有事才不突兀」= 把回报说成自然的事）。源：gift-judgment C4/C5（D级）。'),
+    ],
+  },
+];
+
+;
+/* ===== sdk.js ===== */
+/**
+ * Channel-agnostic OpenDesignGameSDK baseline adapter (Tier-1) for comm-arena.
+ * Works standalone, in Studio preview, Online Share, Playgama, SUD OpenPaaS,
+ * WeChat MiniGame, and Douyin MiniGame without external dependencies.
+ */
+const getSdk = () => window.OpenDesignGameSDK;
+
+const cache = new Map();
+const trackedContexts = new Set();
+let audioPatched = false;
+let hostAudioEnabled = true;
+let readySent = false;
+let gameplayActive = false;
+let bootstrapped = false;
+
+function patchAudioContexts() {
+  if (audioPatched || typeof window === 'undefined') return;
+  audioPatched = true;
+  for (const key of ['AudioContext', 'webkitAudioContext']) {
+    const Native = window[key];
+    if (typeof Native !== 'function') continue;
+    const Wrapped = function (...args) {
+      const ctx = new Native(...args);
+      trackedContexts.add(ctx);
+      if (!hostAudioEnabled && typeof ctx.suspend === 'function') {
+        ctx.suspend().catch(() => {});
+      }
+      return ctx;
+    };
+    Wrapped.prototype = Native.prototype;
+    try { Object.setPrototypeOf(Wrapped, Native); } catch {}
+    try { window[key] = Wrapped; } catch {}
+  }
+}
+
+patchAudioContexts();
+
+function applyHostAudio(enabled) {
+  hostAudioEnabled = Boolean(enabled);
+  for (const ctx of trackedContexts) {
+    try {
+      if (hostAudioEnabled && ctx.state === 'suspended') ctx.resume?.().catch?.(() => {});
+      else if (!hostAudioEnabled && ctx.state === 'running') ctx.suspend?.().catch?.(() => {});
+    } catch {}
+  }
+  if (typeof document !== 'undefined') {
+    for (const el of document.querySelectorAll('audio, video')) {
+      try { el.muted = !hostAudioEnabled; } catch {}
+    }
+  }
+}
+
+const sdkStorage = {
+  getItem(key) {
+    if (cache.has(key)) return cache.get(key);
+    let local = null;
+    try { local = window.localStorage?.getItem(key) ?? null; } catch {}
+    const storage = getSdk()?.storage;
+    if (storage?.get) {
+      Promise.resolve(storage.get(key)).then((val) => {
+        if (typeof val === 'string') cache.set(key, val);
+      }).catch(() => {});
+    }
+    return local;
+  },
+  setItem(key, value) {
+    const str = String(value);
+    cache.set(key, str);
+    const storage = getSdk()?.storage;
+    if (storage?.set) {
+      Promise.resolve(storage.set(key, str)).catch(() => {});
+    }
+    try { window.localStorage?.setItem(key, str); } catch {}
+  },
+  removeItem(key) {
+    cache.delete(key);
+    const storage = getSdk()?.storage;
+    if (storage?.remove) {
+      Promise.resolve(storage.remove(key)).catch(() => {});
+    }
+    try { window.localStorage?.removeItem(key); } catch {}
+  },
+  clear() {
+    cache.clear();
+    const storage = getSdk()?.storage;
+    if (storage?.clear) {
+      Promise.resolve(storage.clear()).catch(() => {});
+    }
+    try { window.localStorage?.clear(); } catch {}
+  },
+};
+
+function readPhase() {
+  const st = window.__omGame?.getState?.();
+  if (typeof st === 'string') return st;
+  if (st && typeof st.phase === 'string') return st.phase;
+  return 'ready';
+}
+
+function syncLifecycle(phase) {
+  const active = phase === 'playing';
+  if (active === gameplayActive) return;
+  gameplayActive = active;
+  const lifecycle = getSdk()?.lifecycle;
+  if (active) lifecycle?.gameplayStart?.();
+  else lifecycle?.gameplayStop?.();
+}
+
+function bootstrapGameSdk(id = 'comm-arena') {
+  if (bootstrapped) return;
+  bootstrapped = true;
+
+  const progressKey = `${id}:sdk-progress`;
+  let bestScore = 0;
+  let bestLevel = 0;
+
+  const persistProgress = () => {
+    const stats = window.__omGame?.getStats?.();
+    if (!stats || typeof stats !== 'object') return;
+    const score = Number.isFinite(stats.score) ? Math.max(0, stats.score) : 0;
+    const level = Number.isFinite(stats.level) ? Math.max(0, stats.level) : 0;
+    let changed = false;
+    if (score > bestScore) { bestScore = score; changed = true; }
+    if (level > bestLevel) { bestLevel = level; changed = true; }
+    if (changed) {
+      const storage = getSdk()?.storage;
+      if (storage?.setJson) {
+        Promise.resolve(storage.setJson(progressKey, { bestScore, bestLevel })).catch(() => {});
+      }
+    }
+    if (score > 0) {
+      getSdk()?.engagement?.submitScore?.(score)?.catch?.(() => {});
+    }
+  };
+
+  (async () => {
+    const sdk = getSdk();
+    try { await sdk?.init?.(); } catch {}
+
+    sdk?.platform?.onAudioChange?.((enabled) => applyHostAudio(enabled));
+    sdk?.platform?.onPauseChange?.((paused) => {
+      if (paused && readPhase() === 'playing') {
+        try { window.__omGame?.sendAction?.('pause'); } catch {}
+      }
+    });
+    if (sdk?.platform?.isAudioEnabled === false) applyHostAudio(false);
+
+    sdk?.ads?.setPauseHandler?.({
+      onPause: () => {
+        if (readPhase() === 'playing') {
+          try { window.__omGame?.sendAction?.('pause'); } catch {}
+        }
+      },
+      onResume: () => {},
+    });
+
+    const vp = sdk?.device?.getViewport?.();
+    if (vp) {
+      const capsuleBottom = vp.menuButton ? vp.menuButton.bottom + 8 : 0;
+      const topInset = Math.max(0, vp.safeArea?.top ?? 0, capsuleBottom);
+      if (topInset > 0) document.documentElement.style.setProperty('--sdk-top-inset', `${topInset}px`);
+    }
+
+    const storage = sdk?.storage;
+    if (storage?.getJson) {
+      try {
+        const saved = await storage.getJson(progressKey, null);
+        if (saved && typeof saved === 'object') {
+          if (Number.isFinite(saved.bestScore)) bestScore = Math.max(bestScore, saved.bestScore);
+          if (Number.isFinite(saved.bestLevel)) bestLevel = Math.max(bestLevel, saved.bestLevel);
+        }
+      } catch {}
+    }
+
+    if (!readySent) {
+      readySent = true;
+      sdk?.lifecycle?.firstFrameReady?.();
+      sdk?.lifecycle?.ready?.();
+    }
+  })();
+
+  let lastPhase = readPhase();
+  syncLifecycle(lastPhase);
+  const poll = () => {
+    const phase = readPhase();
+    if (phase !== lastPhase) {
+      lastPhase = phase;
+      syncLifecycle(phase);
+      if (phase === 'win' || phase === 'victory' || phase === 'loss' || phase === 'gameover') {
+        persistProgress();
+      }
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.setInterval(poll, 200);
+  }
+}
+
+;
+/* ===== audio.js ===== */
+// A short FM pluck and filtered air pop give each answer its own game-show cue.
+function createAudio() {
+  let context;
+  let output;
+  let enabled = true;
+
+  function wake() {
+    if (!enabled) return;
+    try {
+      if (!context) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        context = new Audio();
+        output = context.createGain();
+        output.gain.value = .23;
+        output.connect(context.destination);
+      }
+      if (context.state === 'suspended') context.resume().catch(() => {});
+    } catch {
+      context = undefined;
+    }
+  }
+
+  function pluck(frequency, time, length, volume, bend = 1) {
+    const carrier = context.createOscillator();
+    const modulator = context.createOscillator();
+    const depth = context.createGain();
+    const envelope = context.createGain();
+    carrier.type = 'sine';
+    carrier.frequency.setValueAtTime(frequency, time);
+    carrier.frequency.exponentialRampToValueAtTime(frequency * bend, time + length);
+    modulator.frequency.value = frequency * 2.01;
+    depth.gain.setValueAtTime(frequency * 1.2, time);
+    depth.gain.exponentialRampToValueAtTime(1, time + length * .65);
+    envelope.gain.setValueAtTime(.001, time);
+    envelope.gain.exponentialRampToValueAtTime(volume, time + .012);
+    envelope.gain.exponentialRampToValueAtTime(.001, time + length);
+    modulator.connect(depth).connect(carrier.frequency);
+    carrier.connect(envelope).connect(output);
+    for (const voice of [carrier, modulator]) {
+      voice.start(time);
+      voice.stop(time + length);
+    }
+  }
+
+  function pop(time) {
+    const length = .15;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * length), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i += 1) {
+      samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 4;
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2100, time);
+    filter.frequency.exponentialRampToValueAtTime(430, time + length);
+    source.buffer = buffer;
+    source.connect(filter).connect(output);
+    source.start(time);
+  }
+
+  function play(type, value = 0) {
+    if (!enabled || !context || context.state === 'closed') return;
+    const now = context.currentTime + .012;
+    const riff = (notes, spacing, length) => notes.forEach((frequency, i) => pluck(frequency, now + i * spacing, length, .30));
+    switch (type) {
+      case 'select': pluck(440, now, .10, .22, 1.14); break;
+      case 'start': riff([329.63, 440, 554.37, 659.25], .063, .22); break;
+      case 'correct': {
+        const base = 440 * 2 ** ((Math.min(value, 5) - 1) / 12);
+        riff([base, base * 1.5, base * 2], .059, .28);
+        break;
+      }
+      case 'wrong':
+      case 'timeout':
+        pop(now);
+        pluck(type === 'timeout' ? 165 : 207.65, now + .022, .24, .36, .59);
+        break;
+      case 'warning': pluck(value === 1 ? 784 : 659, now, .12, .17, .86); break;
+      case 'victory': riff([392, 494, 587, 784, 988], .096, .38); break;
+      case 'gameover': riff([392, 329.63, 261.63], .13, .30); break;
+    }
+  }
+
+  return {
+    wake, play,
+    setEnabled(value) {
+      enabled = value;
+      if (output) output.gain.setTargetAtTime(value ? .23 : 0, context.currentTime, .015);
+    },
+  };
+}
+
+;
+/* ===== game.js ===== */
+
+
+function createGame(random = Math.random) {
+  const fresh = (stage = 0) => ({
+    phase: 'title', stage, index: 0, time: LEVELS[stage].seconds, score: 0,
+    streak: 0, bestStreak: 0, correct: 0, tick: 0, reveal: null,
+  });
+  let state = fresh();
+  let stageStartScore = 0;
+  const events = [];
+  const level = () => LEVELS[state.stage];
+  let deck = [];
+  const question = () => deck[state.index];
+
+  function start(stage, score = 0) {
+    stageStartScore = score;
+    state = { ...fresh(stage), phase: 'playing', score, tick: state.tick };
+    deck = level().questions.map(item => {
+      const order = item.choices.map((_, index) => index);
+      for (let i = order.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return { ...item, choices: order.map(index => item.choices[index]), answer: order.indexOf(item.answer) };
+    });
+    events.length = 0;
+    events.push({ type: 'start', stage });
+    return true;
+  }
+
+  function answer(choice) {
+    if (state.reveal) return false;
+    const correct = choice === question().answer;
+    const type = correct ? 'correct' : choice === null ? 'timeout' : 'wrong';
+    state.streak = correct ? state.streak + 1 : 0;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const points = correct
+      ? RULES.basePoints + Math.ceil(state.time / level().seconds * RULES.speedBonus)
+        + Math.min(state.streak - 1, RULES.streakCap) * RULES.streakBonus
+      : 0;
+    state.correct += Number(correct);
+    state.score += points;
+    state.reveal = { choice, type, points, remaining: RULES.revealTime };
+    events.push({ type, choice, points, streak: state.streak });
+    return true;
+  }
+
+  function step(dt) {
+    if (state.phase !== 'playing' || !Number.isFinite(dt) || dt <= 0) return;
+    state.tick += 1;
+    if (state.reveal) {
+      state.reveal.remaining -= dt;
+      if (state.reveal.remaining > 0) return;
+      if (state.index === level().questions.length - 1) {
+        state.phase = state.correct >= level().required ? 'victory' : 'gameover';
+        events.push({ type: state.phase });
+        return;
+      }
+      state.index += 1;
+      state.time = level().seconds;
+      state.reveal = null;
+      events.push({ type: 'question' });
+      return;
+    }
+    const oldTime = state.time;
+    state.time = Math.max(0, state.time - dt);
+    if (state.time === 0) answer(null);
+    else if (state.time <= 3 && Math.ceil(state.time) !== Math.ceil(oldTime)) {
+      events.push({ type: 'warning', second: Math.ceil(state.time) });
+    }
+  }
+
+  function act(action) {
+    const type = typeof action === 'string' ? action.toLowerCase() : action?.type;
+    switch (type) {
+      case 'start': return state.phase === 'title' && start(state.stage);
+      case 'restart': return start(state.stage, stageStartScore);
+      case 'pause':
+        if (state.phase !== 'playing') return false;
+        state.phase = 'paused';
+        return true;
+      case 'resume':
+        if (state.phase !== 'paused') return false;
+        state.phase = 'playing';
+        return true;
+      case 'next_level':
+        return state.phase === 'victory' && state.stage + 1 < LEVELS.length
+          && start(state.stage + 1, state.score);
+      case 'menu':
+        state = { ...fresh(state.stage), tick: state.tick };
+        stageStartScore = 0;
+        events.length = 0;
+        return true;
+      case 'select_stage':
+        if (state.phase !== 'title' || !Number.isInteger(action.stage) || !LEVELS[action.stage]) return false;
+        state = { ...fresh(action.stage), tick: state.tick };
+        return true;
+      case 'answer':
+        return state.phase === 'playing' && Number.isInteger(action.choice)
+          && action.choice >= 0 && action.choice < question().choices.length && answer(action.choice);
+      default: return false;
+    }
+  }
+
+  return {
+    get state() { return state; }, level, question, act, step,
+    drainEvents: () => events.splice(0),
+  };
+}
+
+;
+/* ===== renderer.js ===== */
+
+
+const TAU = Math.PI * 2;
+const stars = Array.from({ length: 38 }, (_, i) => ({
+  x: ((i * 133 + 19) % 391) / 391,
+  y: ((i * 193 + 25) % 827) / 827,
+  size: 0.7 + (i % 5) * 0.36,
+}));
+
+function gradient(ctx, x, y, endX, endY, stops) {
+  const fill = ctx.createLinearGradient(x, y, endX, endY);
+  stops.forEach(([position, color]) => fill.addColorStop(position, color));
+  return fill;
+}
+
+function sparkle(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 1) {
+    const r = i % 2 ? radius * 0.29 : radius;
+    const a = i * Math.PI / 4;
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function sticker(ctx, x, y, scale, rotation) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.rotate(rotation);
+  const bubble = new Path2D();
+  bubble.roundRect(-63, -58, 126, 110, 33);
+  const tail = new Path2D();
+  tail.moveTo(-41, 35);
+  tail.lineTo(-52, 64);
+  tail.quadraticCurveTo(-53, 71, -43, 67);
+  tail.lineTo(-10, 47);
+  tail.closePath();
+
+  ctx.save();
+  ctx.translate(0, 8);
+  ctx.shadowColor = '#0d051e';
+  ctx.shadowBlur = 19;
+  ctx.fillStyle = '#40257e';
+  ctx.fill(tail);
+  ctx.fill(bubble);
+  ctx.restore();
+
+  ctx.strokeStyle = '#2d185f';
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.stroke(tail);
+  ctx.stroke(bubble);
+  ctx.fillStyle = gradient(ctx, -37, -58, 53, 70, [[0, '#fffefe'], [.31, '#e6d5ff'], [.74, '#ba91ff'], [1, '#8d66ed']]);
+  ctx.fill(tail);
+  ctx.fill(bubble);
+  ctx.save();
+  ctx.clip(bubble);
+  ctx.fillStyle = '#ffffff53';
+  ctx.beginPath();
+  ctx.ellipse(-36, -43, 50, 16, -.14, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#7851f130';
+  ctx.beginPath();
+  ctx.ellipse(57, 34, 56, 31, -.3, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#3d2478';
+  for (let i = -1; i <= 1; i += 1) {
+    ctx.beginPath();
+    ctx.arc(i * 26, 4 + Math.abs(i) * 4, 9 - Math.abs(i) * 2.5, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function miniTile(ctx, x, y, rotation, size, color, type) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  const tile = new Path2D();
+  tile.roundRect(-size / 2, -size / 2, size, size, 10);
+  ctx.shadowColor = '#150a34';
+  ctx.shadowOffsetY = 5;
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = gradient(ctx, 0, -size / 2, 0, size / 2, [[0, '#ffffff'], [.25, color], [1, color + 'b5']]);
+  ctx.fill(tile);
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = '#fff6';
+  ctx.stroke(tile);
+  if (type === 'spark') sparkle(ctx, 0, 0, size * .27, '#4e2c7c');
+  else {
+    ctx.beginPath();
+    ctx.moveTo(-size * .19, 0);
+    ctx.lineTo(-size * .045, size * .13);
+    ctx.lineTo(size * .2, -size * .14);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#274b58';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function createRenderer(canvas, effects, cabinet, heroArt, motionLayer) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const fx = effects.getContext('2d');
+  const backdrop = document.createElement('canvas');
+  const base = backdrop.getContext('2d', { alpha: false });
+  const bg = new Image();
+  bg.src = 'data:image/jpeg;base64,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UUXAKKKKLgFFFFFwCiiikAUUUUDuFFFFILhRRRQMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApc0lFAC5pabRQO46im5NLmgLi0UmRS0DCiiigCOiiinYzCiiiiwBRRRRYAoooosAUUUUWAKKKKLAFGTRRRYBc0ZFJRRYBcijIpKKLALkUZFJRSsMXIoyKSigLC5FGRSUUBYXIoyKSigLC5FGRSUUBYXIoyKSigYuRRkUlFAC5FGRSUUALkUZFJRQAuRRkUlFAC5FGRSUUALkUZFJRQAuRRkUlFAC5FLkU2igB1FNoyaAHUUmaXIoGFFFFAWCiiigLBRRRQFgooooCwZNLmkooGR0UUUGVwooooGFFFFAC5NGaSigB2RRTaKAHUUmaM0ALRRmigAooooAKKKKACiiigAooooAKKKKB3CiiigLhRRRQMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApcmkooAXNLkU2igdx1FNpc0BcWikzS5oGFFFFAEdFFFBiFFFFABRRRQFwooooHcKKKKBhRRRQAUUUUALmjNJRQA6im0ZoAdRSZozQAtFFFABRRRQAUUUUAFFFFABRRRQAUUUUDuFFFFILhRRRSGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUZNFFAH//Z';
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const particles = [];
+  let popup = null;
+  let shake = 0;
+  let width = 0;
+  let height = 0;
+  let scale = 1;
+  let art = { x: 0, y: 0, size: 1 };
+  let needsBackdrop = true;
+  bg.addEventListener('load', () => { needsBackdrop = true; });
+
+  function resize() {
+    const box = cabinet.getBoundingClientRect();
+    const resolution = Math.min(devicePixelRatio || 1, 2);
+    width = box.width;
+    height = box.height;
+    scale = resolution;
+    for (const layer of [canvas, effects, backdrop]) {
+      const w = Math.round(width * scale);
+      const h = Math.round(height * scale);
+      if (layer.width !== w || layer.height !== h) {
+        layer.width = w;
+        layer.height = h;
+        needsBackdrop = true;
+      }
+    }
+    const area = heroArt.getBoundingClientRect();
+    if (area.height > 0) {
+      art = { x: width / 2, y: area.top - box.top + area.height * .48, size: Math.min(width / 350, area.height / 170) };
+    }
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(cabinet);
+  observer.observe(heroArt);
+  addEventListener('resize', resize);
+  resize();
+
+  function rebuildBackdrop() {
+    base.setTransform(scale, 0, 0, scale, 0, 0);
+    base.fillStyle = gradient(base, 0, 0, 0, height, [[0, p.ink], [.45, '#39246d'], [1, '#140d31']]);
+    base.fillRect(0, 0, width, height);
+    if (bg.complete && bg.naturalWidth) {
+      const ratio = Math.max(width / bg.naturalWidth, height / bg.naturalHeight);
+      const w = bg.naturalWidth * ratio;
+      const h = bg.naturalHeight * ratio;
+      base.globalAlpha = .29;
+      base.drawImage(bg, (width - w) / 2, (height - h) / 2, w, h);
+      base.globalAlpha = 1;
+      base.fillStyle = gradient(base, 0, 0, 0, height, [[0, '#1b0c36c9'], [.45, '#382075cb'], [1, '#160c33d9']]);
+      base.fillRect(0, 0, width, height);
+    }
+    base.fillStyle = '#dec0ff17';
+    for (let y = 14; y < height; y += 13) {
+      for (let x = 9; x < width; x += 13) base.fillRect(x, y, 1, 1);
+    }
+    needsBackdrop = false;
+  }
+
+  function background(t, title) {
+    if (needsBackdrop) rebuildBackdrop();
+    ctx.drawImage(backdrop, 0, 0, width, height);
+    const horizon = title ? art.y : height * .38;
+    const halo = ctx.createRadialGradient(width / 2, horizon, 0, width / 2, horizon, width * .72);
+    halo.addColorStop(0, title ? '#985ffa86' : '#6d48d158');
+    halo.addColorStop(1, '#7551f100');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, width, height);
+    for (const [i, star] of stars.entries()) {
+      ctx.globalAlpha = .16 + .22 * (1 + Math.sin(t * 1.8 + i)) / 2;
+      sparkle(ctx, star.x * width, star.y * height, star.size, i % 3 ? p.lilac : p.lemon);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function hero(t) {
+    const { x, y, size } = art;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    for (let i = 0; i < 3; i += 1) {
+      ctx.save();
+      ctx.rotate(-.4 + i * .17);
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 132 - i * 12, 61 + i * 15, 0, 0, TAU);
+      ctx.strokeStyle = ['#cbb5ff58', '#ceb3ff32', '#e2d0ff27'][i];
+      ctx.setLineDash(i === 1 ? [3, 6] : []);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const bob = Math.sin(t * 2.4) * 5;
+    sparkle(ctx, -112, -33, 11, p.lemon);
+    sparkle(ctx, 108, 8, 8, p.white);
+    sparkle(ctx, 65, -75, 7, p.lilac);
+    sparkle(ctx, -23, 77, 5, p.mint);
+    miniTile(ctx, -93, 42 - bob * .55, -.24, 37, p.mint, 'check');
+    miniTile(ctx, 91, -46 + bob * .6, .24, 36, p.lemon, 'spark');
+    sticker(ctx, 0, bob, 1.03, -.15 + Math.sin(t * 1.4) * .035);
+    ctx.restore();
+  }
+
+  function burst(event, anchor) {
+    if (!['correct', 'wrong', 'timeout', 'victory'].includes(event.type)) return;
+    const good = event.type === 'correct' || event.type === 'victory';
+    const x = width * .5;
+    const y = anchor ? anchor.top - cabinet.getBoundingClientRect().top + 3 : height * .47;
+    if (event.type === 'correct') {
+      popup = { x, y, life: 1.04, text: '+' + event.points + (event.streak > 1 ? '  /  ' + event.streak + ' STREAK' : '') };
+    }
+    if (preference.matches) return;
+    if (!good) shake = .24;
+    const colors = good ? [p.lemon, p.mint, p.lilac, p.white] : [p.coral, p.lilac];
+    const count = event.type === 'victory' ? 56 : good ? 34 : 15;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * TAU + Math.random() * .3;
+      const speed = 50 + Math.random() * (good ? 230 : 105);
+      particles.push({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 38,
+        life: .4 + Math.random() * .65, size: 2 + Math.random() * 4,
+        color: colors[i % colors.length], spin: angle,
+      });
+    }
+  }
+
+  function clear() {
+    particles.length = 0;
+    popup = null;
+    shake = 0;
+    motionLayer.style.transform = '';
+  }
+
+  function paintEffects(dt) {
+    fx.clearRect(0, 0, width, height);
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const star = particles[i];
+      star.life -= dt;
+      if (star.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      star.x += star.vx * dt;
+      star.y += star.vy * dt;
+      star.vy += 175 * dt;
+      star.spin += dt * 5;
+      fx.save();
+      fx.translate(star.x, star.y);
+      fx.rotate(star.spin);
+      fx.globalAlpha = Math.min(1, star.life * 2.5);
+      sparkle(fx, 0, 0, star.size, star.color);
+      fx.restore();
+    }
+    if (popup) {
+      popup.life -= dt;
+      if (popup.life <= 0) popup = null;
+      else {
+        fx.save();
+        fx.globalAlpha = Math.min(1, popup.life * 3.2);
+        fx.font = '900 15px system-ui';
+        fx.textAlign = 'center';
+        fx.textBaseline = 'middle';
+        const w = fx.measureText(popup.text).width + 24;
+        const lift = preference.matches ? 6 : 8 + (1 - popup.life) * 48;
+        fx.beginPath();
+        fx.roundRect(popup.x - w / 2, popup.y - lift - 15, w, 30, 14);
+        fx.fillStyle = p.lemon;
+        fx.shadowColor = '#140729aa';
+        fx.shadowBlur = 12;
+        fx.fill();
+        fx.shadowBlur = 0;
+        fx.fillStyle = p.ink;
+        fx.fillText(popup.text, popup.x, popup.y - lift);
+        fx.restore();
+      }
+    }
+  }
+
+  return {
+    resize, burst, clear,
+    draw(dt, elapsed, phase) {
+      if (!width || !height) return;
+      const t = preference.matches ? 0 : elapsed;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      fx.setTransform(scale, 0, 0, scale, 0, 0);
+      background(t, phase === 'title');
+      if (phase === 'title') hero(t);
+      paintEffects(phase === 'paused' ? 0 : dt);
+      if (shake > 0 && phase !== 'paused') {
+        shake = Math.max(0, shake - dt);
+        const dx = Math.sin(shake * 146) * shake * 22;
+        motionLayer.style.transform = shake ? 'translateX(' + dx + 'px)' : '';
+      }
+    },
+  };
+}
+
+;
+/* ===== main.js ===== */
+
+
+
+
+
+
+const game = createGame();
+const audio = createAudio();
+const PHASE = { title: 'ready', playing: 'playing', paused: 'paused', victory: 'win', gameover: 'loss' };
+const STORAGE_SLOT = 'comm-arena.v1';
+const numberFormat = new Intl.NumberFormat('en');
+const format = value => numberFormat.format(value);
+const pad = value => String(value).padStart(2, '0');
+
+function readSave() {
+  try {
+    const saved = JSON.parse(sdkStorage.getItem(STORAGE_SLOT));
+    const best = Number.isSafeInteger(saved?.best) && saved.best > 0 ? saved.best : 0;
+    return { best, mute: saved?.mute === true };
+  } catch {
+    return { best: 0, mute: false };
+  }
+}
+
+function save() {
+  try {
+    sdkStorage.setItem(STORAGE_SLOT, JSON.stringify(settings));
+  } catch {
+    // The entire game remains available when storage is disabled.
+  }
+}
+
+const settings = readSave();
+
+function runSelfTests() {
+  const checks = {};
+  function check(name, detail, verify) {
+    try {
+      checks[name] = { pass: Boolean(verify()), detail };
+    } catch (error) {
+      checks[name] = { pass: false, detail: error.message };
+    }
+  }
+  const trial = () => createGame(() => .5);
+  const finish = (sim, right) => {
+    for (const item of sim.level().questions) {
+      const correct = sim.question().answer;
+      sim.act({ type: 'answer', choice: right ? correct : (correct + 1) % item.choices.length });
+      sim.step(RULES.revealTime + .01);
+    }
+  };
+
+  check('stage_catalog', 'Five communication scenes with valid choices, clear thresholds and tightening clocks.', () =>
+    LEVELS.length === 5 && LEVELS.every((level, i) =>
+      (!i || level.seconds < LEVELS[i - 1].seconds)
+      && level.required > 0 && level.required <= level.questions.length
+      && level.questions.every(item => item.choices.length === 3
+        && new Set(item.choices).size === 3 && Boolean(item.choices[item.answer]) && item.note)));
+  check('stage_selection', 'The last stage starts directly with the matching clock.', () => {
+    const sim = trial();
+    return sim.act({ type: 'select_stage', stage: LEVELS.length - 1 }) && sim.act('start')
+      && sim.state.phase === 'playing' && sim.state.time === LEVELS.at(-1).seconds;
+  });
+  check('answer_lock', 'A correct answer scores once and the next answer waits for the reveal.', () => {
+    const sim = trial();
+    sim.act('start');
+    const choice = sim.question().answer;
+    return sim.act({ type: 'answer', choice }) && !sim.act({ type: 'answer', choice })
+      && sim.state.score > RULES.basePoints && sim.state.streak === 1;
+  });
+  check('timeout', 'An expired clock records a miss and advances after feedback.', () => {
+    const sim = trial();
+    sim.act('start');
+    sim.step(sim.state.time);
+    const timedOut = sim.state.reveal.type === 'timeout' && sim.state.score === 0;
+    sim.step(RULES.revealTime + .01);
+    return timedOut && sim.state.index === 1 && sim.state.time === sim.level().seconds;
+  });
+  check('pause_and_tick', 'Only playing simulation steps advance the clock and tick.', () => {
+    const sim = trial();
+    sim.step(1);
+    sim.act('start');
+    sim.act('pause');
+    sim.step(1);
+    const frozen = sim.state.time === sim.level().seconds && sim.state.tick === 0;
+    if (!frozen || !sim.act('resume')) return false;
+    sim.step(1);
+    return sim.state.tick === 1 && sim.state.time === sim.level().seconds - 1;
+  });
+  check('win_and_next', 'A cleared stage advances with its score carried forward.', () => {
+    const sim = trial();
+    sim.act('start');
+    finish(sim, true);
+    const score = sim.state.score;
+    return sim.state.phase === 'victory' && score > 0 && sim.act('next_level')
+      && sim.state.stage === 1 && sim.state.score === score && sim.state.streak === 0;
+  });
+  check('loss_and_retry', 'A failed stage can be retried with a fresh timer and streak.', () => {
+    const sim = trial();
+    sim.act('start');
+    finish(sim, false);
+    return sim.state.phase === 'gameover' && !sim.act('next_level') && sim.act('restart')
+      && sim.state.phase === 'playing' && sim.state.index === 0 && sim.state.correct === 0
+      && sim.state.time === sim.level().seconds;
+  });
+  return checks;
+}
+
+function normalizeAction(action) {
+  const type = typeof action === 'string' ? action : action?.type;
+  const numbered = typeof type === 'string' && /^answer_([1-4])$/i.exec(type);
+  return numbered ? { type: 'answer', choice: Number(numbered[1]) - 1 } : action;
+}
+
+window.__omGame = {
+  getState() {
+    const phase = PHASE[game.state.phase];
+    return {
+      selfId: 'player-1',
+      players: { 'player-1': { connected: true, x: 0, z: 0 } },
+      phase,
+      result: phase === 'win' || phase === 'loss' ? phase : null,
+    };
+  },
+  getStats() {
+    const state = game.state;
+    return {
+      score: state.score, level: state.stage + 1, question: state.index + 1,
+      correct: state.correct, streak: state.streak, bestStreak: state.bestStreak,
+      time: state.time, tick: state.tick, best: settings.best,
+    };
+  },
+  sendAction: action => dispatch(normalizeAction(action)),
+  runSelfTests,
+};
+
+const byId = id => document.getElementById(id);
+const element = Object.fromEntries([
+  'canvas', 'effects', 'title-screen', 'play-screen', 'stage-select', 'stage-number', 'stage-name',
+  'previous', 'next', 'play', 'round-index', 'round-name', 'score', 'clock-fill', 'seconds',
+  'question-index', 'question', 'answers', 'feedback-title', 'feedback-note', 'sound',
+  'sound-label', 'best', 'pause', 'overlay', 'overlay-kicker', 'overlay-title', 'overlay-note',
+  'result-score', 'continue', 'retry', 'menu',
+].map(id => [id, byId(id)]));
+const layer = document.querySelector('.motion-layer');
+const renderer = createRenderer(element.canvas, element.effects, document.querySelector('.cabinet'),
+  document.querySelector('.hero-art'), layer);
+const stageSelect = element['stage-select'];
+const prompt = element.question;
+const answers = element.answers;
+const clock = document.querySelector('.clock');
+const feedback = document.querySelector('.feedback');
+const title = element['title-screen'];
+const playScreen = element['play-screen'];
+const overlay = element.overlay;
+
+const answerButtons = Array.from({ length: 3 }, (_, i) => {
+  const button = document.createElement('button');
+  button.className = 'answer';
+  button.type = 'button';
+  button.setAttribute('aria-keyshortcuts', 'ABC'[i] + ' ' + (i + 1));
+  const letter = document.createElement('span');
+  letter.className = 'letter';
+  letter.textContent = 'ABC'[i];
+  letter.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  button.append(letter, label);
+  button.addEventListener('click', () => userAction({ type: 'answer', choice: i }));
+  answers.append(button);
+  return { button, label };
+});
+LEVELS.forEach((level, i) => stageSelect.add(new Option(pad(i + 1) + '  ' + level.name + ' · ' + level.topic, i)));
+
+function syncSound() {
+  audio.setEnabled(!settings.mute);
+  element.sound.setAttribute('aria-pressed', String(!settings.mute));
+  element['sound-label'].textContent = settings.mute ? '声音关' : '声音开';
+}
+
+function syncTitle() {
+  const stage = game.state.stage;
+  element['stage-number'].textContent = '第 ' + pad(stage + 1) + ' / ' + pad(LEVELS.length) + ' 关';
+  element['stage-name'].textContent = game.level().name;
+  stageSelect.value = String(stage);
+  element.previous.disabled = stage === 0;
+  element.next.disabled = stage === LEVELS.length - 1;
+}
+
+function syncBest() {
+  element.best.textContent = '最高 ' + format(settings.best);
+}
+
+let shownQuestion;
+let shownReveal;
+let shownSecond;
+
+function syncRound() {
+  const state = game.state;
+  const level = game.level();
+  const item = game.question();
+  const reveal = state.reveal;
+  if (shownQuestion !== item) {
+    shownQuestion = item;
+    element['round-index'].textContent = '第 ' + pad(state.stage + 1) + ' 关';
+    element['round-name'].textContent = level.name;
+    element['question-index'].textContent = '第 ' + pad(state.index + 1) + ' / ' + pad(level.questions.length) + ' 题';
+    prompt.textContent = item.prompt;
+    answerButtons.forEach(({ label }, i) => { label.textContent = item.choices[i]; });
+    if (answers.contains(document.activeElement)) prompt.focus({ preventScroll: true });
+  }
+
+  if (shownReveal !== reveal) {
+    shownReveal = reveal;
+    answerButtons.forEach(({ button }, i) => {
+      button.setAttribute('aria-disabled', String(Boolean(reveal)));
+      button.classList.toggle('hit', Boolean(reveal) && i === item.answer);
+      button.classList.toggle('miss', Boolean(reveal) && i === reveal.choice && i !== item.answer);
+    });
+    feedback.classList.toggle('miss', Boolean(reveal) && reveal.type !== 'correct');
+    element['feedback-title'].textContent = reveal
+      ? { correct: '过线！', timeout: '超时！', wrong: '没接住！' }[reveal.type]
+      : '目标 · 答对 ' + level.required + ' / ' + level.questions.length + ' 题';
+    element['feedback-note'].textContent = reveal ? item.note : '';
+  }
+
+  element.score.textContent = format(state.score);
+  element['clock-fill'].style.transform = 'scaleX(' + state.time / level.seconds + ')';
+  const second = Math.ceil(state.time);
+  if (second !== shownSecond) {
+    shownSecond = second;
+    element.seconds.textContent = second + 's';
+    element.seconds.setAttribute('aria-label', second + ' seconds remaining');
+    clock.classList.toggle('urgent', second <= 3);
+  }
+}
+
+let shownPhase;
+function syncScreen() {
+  const { phase, stage, correct, score } = game.state;
+  if (shownPhase === phase) return;
+  const previous = shownPhase;
+  shownPhase = phase;
+  const onTitle = phase === 'title';
+  const modal = phase === 'paused' || phase === 'victory' || phase === 'gameover';
+  title.hidden = !onTitle;
+  playScreen.hidden = onTitle;
+  element.pause.hidden = phase !== 'playing';
+  overlay.hidden = !modal;
+  layer.inert = modal;
+
+  if (onTitle) {
+    syncTitle();
+    renderer.resize();
+    if (previous) element.play.focus({ preventScroll: true });
+  } else if (modal) {
+    const paused = phase === 'paused';
+    const won = phase === 'victory';
+    const finale = won && stage === LEVELS.length - 1;
+    const total = game.level().questions.length;
+    element['overlay-kicker'].textContent = '第 ' + pad(stage + 1) + ' 关 · ' + game.level().name;
+    element['overlay-title'].textContent = paused ? '已暂停' : finale ? '全场通关！' : won ? '本关过线！' : '差一点！';
+    element['overlay-note'].textContent = paused ? '计时已暂停。'
+      : '答对 ' + correct + ' / ' + total + ' 题。' + (won ? '漂亮。' : '答对 ' + game.level().required + ' 题才能过这关。');
+    element['result-score'].textContent = paused ? '' : format(score) + ' 分';
+    element['result-score'].hidden = paused;
+    element.continue.textContent = paused ? '继续' : finale ? '选关卡' : won ? '下一关' : '再来一次';
+    element.retry.hidden = phase === 'gameover';
+    element.menu.hidden = finale;
+    element.continue.focus({ preventScroll: true });
+  } else if (previous) {
+    prompt.focus({ preventScroll: true });
+  }
+}
+
+function processEvents() {
+  for (const event of game.drainEvents()) {
+    if (event.type === 'start') renderer.clear();
+    const anchor = event.choice === null || event.choice === undefined ? null : answerButtons[event.choice].button.getBoundingClientRect();
+    renderer.burst(event, anchor);
+    audio.play(event.type, event.streak ?? event.second);
+  }
+  if (game.state.score > settings.best) {
+    settings.best = game.state.score;
+    save();
+    syncBest();
+  }
+}
+
+function dispatch(action) {
+  if (!game.act(action)) return false;
+  if (game.state.phase === 'title') {
+    renderer.clear();
+    syncTitle();
+  } else {
+    syncRound();
+  }
+  syncScreen();
+  processEvents();
+  return true;
+}
+
+function userAction(action) {
+  audio.wake();
+  const changed = dispatch(action);
+  if (changed && (action.type === 'select_stage' || ['menu', 'pause', 'resume'].includes(action))) audio.play('select');
+}
+
+element.previous.addEventListener('click', () => userAction({ type: 'select_stage', stage: game.state.stage - 1 }));
+element.next.addEventListener('click', () => userAction({ type: 'select_stage', stage: game.state.stage + 1 }));
+stageSelect.addEventListener('change', () => userAction({ type: 'select_stage', stage: Number(stageSelect.value) }));
+element.play.addEventListener('click', () => userAction('start'));
+element.pause.addEventListener('click', () => userAction('pause'));
+element.retry.addEventListener('click', () => userAction('restart'));
+element.menu.addEventListener('click', () => userAction('menu'));
+element.continue.addEventListener('click', () => {
+  const { phase, stage } = game.state;
+  if (phase === 'paused') userAction('resume');
+  if (phase === 'gameover') userAction('restart');
+  if (phase === 'victory') userAction(stage + 1 < LEVELS.length ? 'next_level' : 'menu');
+});
+element.sound.addEventListener('click', () => {
+  settings.mute = !settings.mute;
+  syncSound();
+  save();
+  audio.wake();
+  audio.play('select');
+});
+
+addEventListener('keydown', event => {
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.target === stageSelect) return;
+  const phase = game.state.phase;
+  const choice = 'abc'.indexOf(event.key.toLowerCase());
+  if (phase === 'playing' && (choice >= 0 || /^[1-3]$/.test(event.key))) {
+    event.preventDefault();
+    userAction({ type: 'answer', choice: choice >= 0 ? choice : Number(event.key) - 1 });
+  }
+  if (event.key === 'Escape' && ['playing', 'paused'].includes(phase)) {
+    event.preventDefault();
+    userAction(phase === 'playing' ? 'pause' : 'resume');
+  }
+  if (event.key === 'Tab' && !overlay.hidden) {
+    const buttons = [element.continue, element.retry, element.menu].filter(button => !button.hidden);
+    const endpoint = event.shiftKey ? buttons[0] : buttons.at(-1);
+    if (document.activeElement === endpoint) {
+      event.preventDefault();
+      (event.shiftKey ? buttons.at(-1) : buttons[0]).focus();
+    }
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) dispatch('pause');
+});
+
+let lastFrame = performance.now();
+let elapsed = 0;
+function frame(now) {
+  const dt = Math.min(RULES.maxFrame, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+  elapsed += dt;
+  if (game.state.phase === 'playing' && !document.hidden) {
+    game.step(dt);
+    syncRound();
+    syncScreen();
+    processEvents();
+  }
+  renderer.draw(dt, elapsed, game.state.phase);
+  requestAnimationFrame(frame);
+}
+
+syncSound();
+syncBest();
+syncScreen();
+requestAnimationFrame(frame);
+bootstrapGameSdk('comm-arena');
+
+</script>
+</body>
+</html>
